@@ -36,8 +36,8 @@ const services = [
       "Chronic Disease Management",
       "Pediatric Care",
     ],
-    color: "#0d9488",
-    bg: "rgba(13, 148, 136, 0.08)",
+    color: "#1e3a5f",
+    bg: "rgba(30, 58, 95, 0.08)",
   },
   {
     icon: <Pill size={32} />,
@@ -123,7 +123,7 @@ const patientJourneySteps = [
     titleEn: "Toll-Free Helpline",
     desc: "Come directly to the nearest camp or call 1800-200-8899. No documents or money required.",
     icon: <PhoneCall size={24} />,
-    color: "#0d9488",
+    color: "#1e3a5f",
   },
   {
     step: "02",
@@ -292,9 +292,26 @@ export default function ServicesClient() {
                 marginBottom: "0.5rem",
               }}
             >
+            <h2
+              style={{
+                fontSize: "clamp(1.75rem, 3.5vw, 2.35rem)",
+                fontWeight: 800,
+                fontFamily: "var(--font-heading)",
+                marginBottom: "0.75rem",
+              }}
+            >
               How It Works
             </h2>
+            <p
+              style={{
+                fontSize: "1rem",
+                color: "var(--color-text-muted)",
+                maxWidth: "560px",
+                margin: "0 auto",
+              }}
+            >
               Follow these 4 simple steps to receive free medical treatment without any hassle:
+            </p>
           </div>
 
           <div

@@ -72,44 +72,70 @@ export async function POST(req: NextRequest) {
         data: media,
       });
     } else {
-      // Process video through FFmpeg pipeline
-      const { webm, mp4 } = await processVideo(inputBuffer);
+      // Attempt FFmpeg transcoding; fall back to direct Cloudinary upload in serverless runtimes without ffmpeg
+      try {
+        const { webm, mp4 } = await processVideo(inputBuffer);
 
-      // Upload both formats to Cloudinary
-      const [webmResult, mp4Result] = await Promise.all([
-        uploadToCloudinary(webm.buffer, {
+        const [webmResult, mp4Result] = await Promise.all([
+          uploadToCloudinary(webm.buffer, {
+            folder: "aayu-sanjeevni/videos",
+            resourceType: "video",
+            format: "webm",
+          }),
+          uploadToCloudinary(mp4.buffer, {
+            folder: "aayu-sanjeevni/videos",
+            resourceType: "video",
+            format: "mp4",
+          }),
+        ]);
+
+        const media = await prisma.media.create({
+          data: {
+            originalName: file.name,
+            originalUrl: webmResult.secure_url,
+            optimizedUrl: mp4Result.secure_url,
+            format: "webm",
+            type: "VIDEO",
+            sizeBytes: webm.sizeBytes,
+            altText: altText || file.name,
+          },
+        });
+
+        return NextResponse.json({
+          success: true,
+          data: {
+            ...media,
+            mp4Url: mp4Result.secure_url,
+            webmUrl: webmResult.secure_url,
+          },
+        });
+      } catch (videoErr: unknown) {
+        const code = (videoErr as NodeJS.ErrnoException)?.code;
+        if (code !== "ENOENT") throw videoErr;
+
+        const rawResult = await uploadToCloudinary(inputBuffer, {
           folder: "aayu-sanjeevni/videos",
           resourceType: "video",
-          format: "webm",
-        }),
-        uploadToCloudinary(mp4.buffer, {
-          folder: "aayu-sanjeevni/videos",
-          resourceType: "video",
-          format: "mp4",
-        }),
-      ]);
+        });
 
-      // Save primary (WebM) to database, store MP4 as fallback
-      const media = await prisma.media.create({
-        data: {
-          originalName: file.name,
-          originalUrl: webmResult.secure_url,
-          optimizedUrl: mp4Result.secure_url, // MP4 fallback
-          format: "webm",
-          type: "VIDEO",
-          sizeBytes: webm.sizeBytes,
-          altText: altText || file.name,
-        },
-      });
+        const ext = rawResult.format || file.name.split(".").pop()?.toLowerCase() || "mp4";
+        const media = await prisma.media.create({
+          data: {
+            originalName: file.name,
+            originalUrl: rawResult.secure_url,
+            optimizedUrl: rawResult.secure_url,
+            format: ext,
+            type: "VIDEO",
+            sizeBytes: rawResult.bytes || inputBuffer.length,
+            altText: altText || file.name,
+          },
+        });
 
-      return NextResponse.json({
-        success: true,
-        data: {
-          ...media,
-          mp4Url: mp4Result.secure_url,
-          webmUrl: webmResult.secure_url,
-        },
-      });
+        return NextResponse.json({
+          success: true,
+          data: media,
+        });
+      }
     }
   } catch (error) {
     console.error("Error uploading media:", error);

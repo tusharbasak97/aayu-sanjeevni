@@ -5,6 +5,7 @@ import { Upload, Loader2, CheckCircle, X, Image as ImageIcon } from "lucide-reac
 
 interface MediaUploaderProps {
   onUpload: (url: string) => void;
+  onUploadMedia?: (media: { id: string; url: string }) => void;
   currentUrl?: string;
   accept?: string;
   label?: string;
@@ -12,6 +13,7 @@ interface MediaUploaderProps {
 
 export default function MediaUploader({
   onUpload,
+  onUploadMedia,
   currentUrl,
   accept = "image/*,video/*",
   label = "Upload Media",
@@ -47,6 +49,9 @@ export default function MediaUploader({
         const url = data.data.optimizedUrl || data.data.originalUrl;
         setPreview(url);
         onUpload(url);
+        if (onUploadMedia && data.data.id) {
+          onUploadMedia({ id: data.data.id, url });
+        }
       } else {
         setError(data.error || "Upload failed");
         setPreview(currentUrl || null);

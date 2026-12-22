@@ -57,7 +57,13 @@ export async function uploadToCloudinary(
     });
   }
 
-  // Local filesystem fallback when Cloudinary credentials are not set
+  // Local filesystem fallback is only permitted outside serverless/production runtimes
+  if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Cloudinary credentials (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) are required in production."
+    );
+  }
+
   const subFolder = (options.folder || "media").replace(/^aayu-sanjeevni\/?/, "");
   const uploadDir = join(process.cwd(), "public", "uploads", subFolder);
   await mkdir(uploadDir, { recursive: true });
@@ -105,6 +111,17 @@ export async function deleteFromCloudinary(
       }
     }
   }
+}
+
+export function extractPublicIdFromUrl(url: string): string {
+  if (!url) return "";
+  if (url.startsWith("/uploads/")) {
+    return url.split("/").pop() || "";
+  }
+  const uploadIdx = url.indexOf("/upload/");
+  if (uploadIdx === -1) return url.split("/").pop()?.replace(/\.[^.]+$/, "") || "";
+  const afterUpload = url.slice(uploadIdx + "/upload/".length).replace(/^v\d+\//, "");
+  return afterUpload.replace(/\.[^.]+$/, "");
 }
 
 export { cloudinary };

@@ -212,7 +212,7 @@ export default function EditBlogPage() {
             disabled={loading}
             style={{
               display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.7rem 1.5rem", borderRadius: "var(--radius-md)",
-              background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))", border: "none", color: "white", fontWeight: 600, fontSize: "0.9rem", cursor: "pointer", fontFamily: "var(--font-body)", boxShadow: "0 2px 8px rgba(13, 148, 136, 0.3)",
+              background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))", border: "none", color: "white", fontWeight: 600, fontSize: "0.9rem", cursor: "pointer", fontFamily: "var(--font-body)", boxShadow: "0 2px 8px rgba(30, 58, 95, 0.3)",
             }}
           >
             {loading ? <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> : <Save size={16} />}

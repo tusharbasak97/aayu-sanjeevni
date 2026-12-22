@@ -40,6 +40,9 @@ qa_*.png
 # vercel
 .vercel
 
+# runtime uploads (use Cloudinary in production)
+/public/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

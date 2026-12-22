@@ -38,8 +38,8 @@ export default async function AdminDashboard() {
       icon: <CalendarDays size={24} />,
       label: "Events",
       value: eventCount,
-      color: "#0d9488",
-      bg: "rgba(13, 148, 136, 0.08)",
+      color: "#1e3a5f",
+      bg: "rgba(30, 58, 95, 0.08)",
       href: "/admin/events",
     },
     {

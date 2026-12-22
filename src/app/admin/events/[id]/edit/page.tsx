@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import SEOFields from "@/components/admin/SEOFields";
-import { Save, Loader2, ArrowLeft, Trash2 } from "lucide-react";
+import MediaUploader from "@/components/admin/MediaUploader";
+import { Save, Loader2, ArrowLeft, Trash2, X } from "lucide-react";
 import Link from "next/link";
 
 export default function EditEventPage() {
@@ -14,6 +15,7 @@ export default function EditEventPage() {
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [fetching, setFetching] = useState(true);
+  const [galleryMedia, setGalleryMedia] = useState<{ id: string; url: string }[]>([]);
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -44,6 +46,14 @@ export default function EditEventPage() {
             eventEndDate: event.eventEndDate ? new Date(event.eventEndDate).toISOString().slice(0, 16) : "",
             status: event.status,
           });
+          if (Array.isArray(event.gallery)) {
+            setGalleryMedia(
+              event.gallery.map((g: { mediaId: string; media?: { optimizedUrl?: string } }) => ({
+                id: g.mediaId,
+                url: g.media?.optimizedUrl || "",
+              }))
+            );
+          }
           if (event.seo) {
             setSeo({
               metaTitle: event.seo.metaTitle || "",
@@ -72,6 +82,7 @@ export default function EditEventPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          galleryMediaIds: galleryMedia.map((m) => m.id),
           seo: seo.metaTitle || seo.metaDescription ? seo : undefined,
         }),
       });
@@ -170,10 +181,30 @@ export default function EditEventPage() {
           <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={12} style={{ ...inputStyle, resize: "vertical" }} />
         </div>
 
+        <div>
+          <MediaUploader
+            label="Event Gallery Media"
+            onUpload={() => {}}
+            onUploadMedia={(media) => setGalleryMedia((prev) => [...prev, media])}
+          />
+          {galleryMedia.length > 0 && (
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
+              {galleryMedia.map((item) => (
+                <div key={item.id} style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", padding: "0.25rem 0.6rem", borderRadius: "var(--radius-full)", background: "var(--color-surface)", border: "1px solid var(--color-border)", fontSize: "0.75rem" }}>
+                  <span>Gallery item</span>
+                  <button type="button" onClick={() => setGalleryMedia((prev) => prev.filter((m) => m.id !== item.id))} style={{ border: "none", background: "none", color: "#ef4444", cursor: "pointer", display: "inline-flex" }} aria-label="Remove gallery item">
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <SEOFields values={seo} onChange={setSeo} />
 
         <div style={{ display: "flex", gap: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--color-border-light)" }}>
-          <button onClick={handleSubmit} disabled={loading} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.7rem 1.5rem", borderRadius: "var(--radius-md)", background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))", border: "none", color: "white", fontWeight: 600, fontSize: "0.9rem", cursor: loading ? "not-allowed" : "pointer", fontFamily: "var(--font-body)", boxShadow: "0 2px 8px rgba(13, 148, 136, 0.3)" }}>
+          <button onClick={handleSubmit} disabled={loading} style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.7rem 1.5rem", borderRadius: "var(--radius-md)", background: "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))", border: "none", color: "white", fontWeight: 600, fontSize: "0.9rem", cursor: loading ? "not-allowed" : "pointer", fontFamily: "var(--font-body)", boxShadow: "0 2px 8px rgba(30, 58, 95, 0.3)" }}>
             {loading ? <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> : <Save size={16} />}
             Update Event
           </button>

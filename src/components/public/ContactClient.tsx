@@ -171,29 +171,51 @@ export default function ContactClient() {
                   <span>1800-200-8899 (Toll-Free Call)</span>
                 </a>
 
-                {/* WhatsApp Chat Button */}
-                <a
-                  href="https://wa.me/919800000000?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20%E0%A4%AE%E0%A5%81%E0%A4%AB%E0%A5%8D%E0%A4%A4%20%E0%A4%87%E0%A4%B2%E0%A4%BE%E0%A4%9C%20%E0%A4%95%E0%A5%80%20%E0%A4%9C%E0%A4%BE%E0%A4%A8%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "0.6rem",
-                    padding: "0.8rem 1.25rem",
-                    borderRadius: "var(--radius-full)",
-                    background: "#25D366",
-                    color: "#ffffff",
-                    fontSize: "0.95rem",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    boxShadow: "0 4px 14px rgba(37, 211, 102, 0.35)",
-                  }}
-                >
-                  <MessageCircle size={18} />
-                  <span>Send WhatsApp Message</span>
-                </a>
+                {/* WhatsApp Chat Button (only shown when configured, else Helpline link) */}
+                {process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? (
+                  <a
+                    href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}?text=${encodeURIComponent("नमस्ते, मुझे मुफ्त इलाज की जानकारी चाहिए")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.6rem",
+                      padding: "0.8rem 1.25rem",
+                      borderRadius: "var(--radius-full)",
+                      background: "#25D366",
+                      color: "#ffffff",
+                      fontSize: "0.95rem",
+                      fontWeight: 700,
+                      textDecoration: "none",
+                      boxShadow: "0 4px 14px rgba(37, 211, 102, 0.35)",
+                    }}
+                  >
+                    <MessageCircle size={18} />
+                    <span>Send WhatsApp Message</span>
+                  </a>
+                ) : (
+                  <a
+                    href="mailto:contact@aayusanjeevni.org"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "0.6rem",
+                      padding: "0.8rem 1.25rem",
+                      borderRadius: "var(--radius-full)",
+                      background: "var(--color-primary)",
+                      color: "#ffffff",
+                      fontSize: "0.95rem",
+                      fontWeight: 700,
+                      textDecoration: "none",
+                    }}
+                  >
+                    <Mail size={18} />
+                    <span>Email Support Desk</span>
+                  </a>
+                )}
               </div>
             </div>
 
@@ -212,10 +234,10 @@ export default function ContactClient() {
                 {
                   icon: <Phone size={20} />,
                   title: "Emergency Helpline / आपातकालीन हेल्पलाइन",
-                  detail: "1800-200-8899 / +91 98XXX XXXXX",
+                  detail: "1800-200-8899 (Toll-Free)",
                   subtext: "24 घंटे, 365 दिन सातों पहर उपलब्ध (24/7 Available)",
-                  color: "#0d9488",
-                  bg: "rgba(13, 148, 136, 0.1)",
+                  color: "#1e3a5f",
+                  bg: "rgba(30, 58, 95, 0.1)",
                 },
                 {
                   icon: <Mail size={20} />,

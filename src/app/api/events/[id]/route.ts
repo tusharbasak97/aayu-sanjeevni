@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { slugify } from "@/lib/utils";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { z } from "zod";
 
 const eventUpdateSchema = z.object({
@@ -11,6 +12,7 @@ const eventUpdateSchema = z.object({
   eventDate: z.string().optional(),
   eventEndDate: z.string().optional(),
   status: z.enum(["UPCOMING", "ONGOING", "PAST"]).optional(),
+  galleryMediaIds: z.array(z.string()).optional(),
   seo: z
     .object({
       metaTitle: z.string().optional(),
@@ -99,7 +101,7 @@ export async function PATCH(
       data: {
         ...(validated.title && { title: validated.title, slug }),
         ...(validated.description && {
-          description: validated.description,
+          description: sanitizeHtml(validated.description),
         }),
         ...(validated.location !== undefined && {
           location: validated.location,
@@ -113,6 +115,15 @@ export async function PATCH(
             : null,
         }),
         ...(validated.status && { status: validated.status }),
+        ...(validated.galleryMediaIds && {
+          gallery: {
+            deleteMany: {},
+            create: validated.galleryMediaIds.map((mediaId, idx) => ({
+              mediaId,
+              sortOrder: idx,
+            })),
+          },
+        }),
         seo: validated.seo
           ? existingEvent.seo
             ? { update: validated.seo }

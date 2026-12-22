@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { slugify } from "@/lib/utils";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { z } from "zod";
 
 const blogUpdateSchema = z.object({
@@ -21,13 +22,14 @@ const blogUpdateSchema = z.object({
     .optional(),
 });
 
-// GET /api/blogs/[id] — Get a single blog
+// GET /api/blogs/[id] — Get a single blog (public: published only; admin: any)
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
+    const session = await auth();
 
     const blog = await prisma.blog.findUnique({
       where: { id },
@@ -38,7 +40,7 @@ export async function GET(
       },
     });
 
-    if (!blog) {
+    if (!blog || (!session?.user?.id && blog.status !== "PUBLISHED")) {
       return NextResponse.json(
         { success: false, error: "Blog not found" },
         { status: 404 }
@@ -100,7 +102,7 @@ export async function PATCH(
       data: {
         ...(validated.title && { title: validated.title }),
         ...(validated.title && { slug }),
-        ...(validated.content && { content: validated.content }),
+        ...(validated.content && { content: sanitizeHtml(validated.content) }),
         ...(validated.excerpt !== undefined && {
           excerpt: validated.excerpt,
         }),

@@ -53,7 +53,7 @@ export default function AdminLoginPage() {
         alignItems: "center",
         justifyContent: "center",
         background:
-          "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%)",
+          "linear-gradient(135deg, #0f172a 0%, #152b47 50%, #1e3a5f 100%)",
         padding: "2rem",
       }}
     >

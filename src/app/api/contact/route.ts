@@ -35,23 +35,32 @@ export async function POST(req: NextRequest) {
     const safeMessage = sanitizeHtml(validated.message);
     const safePhone = validated.phone ? sanitizeHtml(validated.phone) : "";
 
-    // Send email if Resend is configured
-    if (process.env.RESEND_API_KEY) {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      await resend.emails.send({
-        from: "Aayu Sanjeevni <onboarding@resend.dev>",
-        to: process.env.CONTACT_EMAIL || "contact@aayusanjeevni.org",
-        subject: `New Contact Form Submission from ${safeName}`,
-        html: `
-          <h2>New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${safeName}</p>
-          <p><strong>Email:</strong> ${validated.email}</p>
-          ${safePhone ? `<p><strong>Phone:</strong> ${safePhone}</p>` : ""}
-          <p><strong>Message:</strong></p>
-          <p>${safeMessage}</p>
-        `,
-      });
+    // Require Resend configuration so the API never claims success when delivery cannot happen
+    if (!process.env.RESEND_API_KEY) {
+      console.warn("RESEND_API_KEY is not configured; cannot deliver contact submission.");
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Contact email service is currently unavailable. Please call our 24/7 helpline at 1800-200-8899.",
+        },
+        { status: 503 }
+      );
     }
+
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    await resend.emails.send({
+      from: "Aayu Sanjeevni <onboarding@resend.dev>",
+      to: process.env.CONTACT_EMAIL || "contact@aayusanjeevni.org",
+      subject: `New Contact Form Submission from ${safeName}`,
+      html: `
+        <h2>New Contact Form Submission</h2>
+        <p><strong>Name:</strong> ${safeName}</p>
+        <p><strong>Email:</strong> ${validated.email}</p>
+        ${safePhone ? `<p><strong>Phone:</strong> ${safePhone}</p>` : ""}
+        <p><strong>Message:</strong></p>
+        <p>${safeMessage}</p>
+      `,
+    });
 
     return NextResponse.json({
       success: true,

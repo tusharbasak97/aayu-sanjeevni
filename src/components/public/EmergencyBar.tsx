@@ -115,32 +115,34 @@ export default function EmergencyBar() {
           <span>Call Free</span>
         </a>
 
-        {/* WhatsApp Assistance */}
-        <a
-          href="https://wa.me/919800000000?text=%E0%A4%A8%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%2C%20%E0%A4%AE%E0%A5%81%E0%A4%9D%E0%A5%87%20%E0%A4%AE%E0%A5%81%E0%A4%AB%E0%A5%8D%E0%A4%A4%20%E0%A4%87%E0%A4%B2%E0%A4%BE%E0%A4%9C%20%E0%A4%B5%20%E0%A4%95%E0%A5%88%E0%A4%82%E0%A4%AA%20%E0%A4%95%E0%A5%80%20%E0%A4%9C%E0%A4%BE%E0%A4%A8%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%20%E0%A4%9A%E0%A4%BE%E0%A4%B9%E0%A4%BF%E0%A4%8F"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "0.45rem",
-            background: "#25D366",
-            color: "#ffffff",
-            padding: "0.45rem 1rem",
-            borderRadius: "var(--radius-full)",
-            fontSize: "0.85rem",
-            fontWeight: 700,
-            textDecoration: "none",
-            minHeight: "38px",
-            boxShadow: "0 2px 8px rgba(37, 211, 102, 0.4)",
-            transition: "transform 0.15s ease",
-          }}
-          title="Chat on WhatsApp"
-        >
-          <MessageCircle size={15} />
-          <span>WhatsApp</span>
-        </a>
+        {/* WhatsApp Assistance (only when NEXT_PUBLIC_WHATSAPP_NUMBER is configured) */}
+        {process.env.NEXT_PUBLIC_WHATSAPP_NUMBER && (
+          <a
+            href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}?text=${encodeURIComponent("नमस्ते, मुझे मुफ्त इलाज व कैंप की जानकारी चाहिए")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "0.45rem",
+              background: "#25D366",
+              color: "#ffffff",
+              padding: "0.45rem 1rem",
+              borderRadius: "var(--radius-full)",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              textDecoration: "none",
+              minHeight: "38px",
+              boxShadow: "0 2px 8px rgba(37, 211, 102, 0.4)",
+              transition: "transform 0.15s ease",
+            }}
+            title="Chat on WhatsApp"
+          >
+            <MessageCircle size={15} />
+            <span>WhatsApp</span>
+          </a>
+        )}
 
         {/* Locate nearest camp */}
         <Link

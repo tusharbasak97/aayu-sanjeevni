@@ -16,14 +16,6 @@
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@prisma/client": "^6.12.0",
-    "@tiptap/extension-heading": "^3.31.3",
-    "@tiptap/extension-image": "^3.31.3",
-    "@tiptap/extension-link": "^3.31.3",
-    "@tiptap/extension-placeholder": "^3.31.3",
-    "@tiptap/extension-text-align": "^3.31.3",
-    "@tiptap/pm": "^3.31.3",
-    "@tiptap/react": "^3.31.3",
-    "@tiptap/starter-kit": "^3.31.3",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
     "clsx": "^2.1.1",
@@ -37,7 +29,6 @@
     "react-dom": "19.2.8",
     "resend": "^6.30.0",
     "sharp": "^0.35.5",
-    "slugify": "^1.6.9",
     "tailwind-merge": "^3.7.0",
     "zod": "^4.6.5"
   },

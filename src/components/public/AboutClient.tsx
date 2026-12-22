@@ -34,7 +34,7 @@ const testimonials = [
     outcome: "100% Vision Restored (₹0 cost)",
     rating: 5,
     tag: "Eye Care",
-    avatarBg: "#0d9488",
+    avatarBg: "#1e3a5f",
   },
   {
     id: "anita",
@@ -96,7 +96,7 @@ const timelineMilestones = [
   {
     year: "Today",
     title: "Universal Care & Digital Inclusion",
-    desc: "Serving 50,000+ patients annually across 12 Indian states with multi-lingual assistance and door-to-door follow-up healthcare.",
+    desc: "Serving 10,000+ patients across multiple Indian states with multi-lingual assistance and door-to-door follow-up healthcare.",
   },
 ];
 
@@ -238,8 +238,8 @@ export default function AboutClient() {
             }}
           >
             {[
-              { num: "50,000+", label: "Patients Healed" },
-              { num: "12,000+", label: "Free Surgeries" },
+              { num: "10,000+", label: "Patients Healed" },
+              { num: "50+", label: "Medical Camps" },
               { num: "₹0", label: "Cost to Patient" },
               { num: "150+", label: "Top Specialists" },
             ].map((stat) => (

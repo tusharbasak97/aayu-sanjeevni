@@ -159,7 +159,9 @@ export default function Footer() {
                 style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.9rem" }}
               >
                 <Phone size={16} style={{ color: "var(--color-primary-light)", flexShrink: 0 }} />
-                <span>+91 98XXX XXXXX</span>
+                <a href="tel:18002008899" style={{ color: "inherit", textDecoration: "none" }}>
+                  1800-200-8899 (Toll-Free)
+                </a>
               </div>
               <div
                 style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.9rem" }}

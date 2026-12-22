@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { slugify } from "@/lib/utils";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { z } from "zod";
 
 const blogSchema = z.object({
@@ -95,7 +96,7 @@ export async function POST(req: NextRequest) {
       data: {
         title: validated.title,
         slug: finalSlug,
-        content: validated.content,
+        content: sanitizeHtml(validated.content),
         excerpt: validated.excerpt,
         coverImageUrl: validated.coverImageUrl,
         coverImageAlt: validated.coverImageAlt,

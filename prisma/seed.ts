@@ -6,8 +6,20 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🌱 Seeding database...");
 
-  // Create admin user
-  const passwordHash = await bcrypt.hash("admin123", 12);
+  // Create admin user using ADMIN_SEED_PASSWORD (never use a static default in production)
+  const rawPassword =
+    process.env.ADMIN_SEED_PASSWORD ||
+    (process.env.NODE_ENV === "production"
+      ? (() => {
+          throw new Error("ADMIN_SEED_PASSWORD environment variable is required in production.");
+        })()
+      : "AayuLocalDev!2026");
+
+  if (!process.env.ADMIN_SEED_PASSWORD) {
+    console.warn("⚠️  ADMIN_SEED_PASSWORD not set; using local development seed password.");
+  }
+
+  const passwordHash = await bcrypt.hash(rawPassword, 12);
 
   const admin = await prisma.admin.upsert({
     where: { email: "admin@aayusanjeevni.org" },
@@ -19,7 +31,7 @@ async function main() {
     },
   });
 
-  console.log(`✅ Admin created: ${admin.email} (password: admin123)`);
+  console.log(`✅ Admin ready: ${admin.email}`);
 
   // Create sample blog posts
   const blog1 = await prisma.blog.upsert({
@@ -136,7 +148,7 @@ async function main() {
   console.log(`✅ Events created: ${event1.title}, ${event2.title}`);
 
   console.log("\n🎉 Seeding complete!");
-  console.log("📧 Admin login: admin@aayusanjeevni.org / admin123");
+  console.log("📧 Admin ready: admin@aayusanjeevni.org (password set from ADMIN_SEED_PASSWORD / dev default)");
 }
 
 main()
